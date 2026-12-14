@@ -2,9 +2,18 @@
 const view=document.getElementById('view-gantt'),annual=document.createElement('div')
 while(view.firstChild)annual.append(view.firstChild)
 const menu=document.createElement('div'),host=document.createElement('div')
-menu.className='filters'
-menu.innerHTML='<label class="field-inline">Gantt <select id="timeline-program"></select></label>'
-view.append(menu,annual,host)
+menu.style.display='contents'
+menu.innerHTML='<label class="field-inline">Programme <select id="timeline-program"></select></label><button type="button" class="btn small" id="timeline-open" hidden></button>'
+view.append(annual,host)
+const toolbar=document.getElementById('project-filter').closest('.filters')
+const shortcut=menu.querySelector('button')
+function positionMenu(){
+ if(view.classList.contains('active'))toolbar.prepend(menu)
+ else menu.remove()
+}
+positionMenu()
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',positionMenu))
+host.hidden=true
 const selector=menu.querySelector('select'),root=host.attachShadow({mode:'open'})
 root.innerHTML=`<style>
 *{box-sizing:border-box}:host{margin:0;background:#f4f6fb;color:#192844;font:14px/1.45 system-ui;--edge:#e1e6ef;--name:clamp(224px,22vw,340px)}header,.row,.tools,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:white;border-bottom:1px solid var(--edge);padding:13px 3%}header strong{font-size:18px}header b{background:#4655d6;color:white;border-radius:10px;padding:6px 12px}.push{margin-left:auto}main{margin:20px 3%}button,select,input{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #d5dcea;border-radius:8px;padding:8px 11px;max-width:100%}button:hover,select:hover{border-color:#4957cc;background:#f3f5ff}button:disabled{opacity:.5;cursor:default}.primary,.primary:hover{color:white;background:#4050c9}h1{font-size:25px;margin:0}small,.hint,footer{font-size:12px;color:#52637d}.flag{color:#874400;background:#fff2d6;padding:5px 10px;border-radius:6px}.tools{margin:15px 0}.tools select{max-width:220px}.panel{background:white;border:1px solid var(--edge);border-radius:14px;overflow:hidden}.period{padding:12px 14px}.scroll{overflow:auto;max-height:64vh;scrollbar-gutter:stable}.grid{min-width:calc(var(--name) + var(--width))}.line{display:grid;grid-template-columns:var(--name) 1fr;border-top:1px solid var(--edge)}.name{display:flex;align-items:center;text-align:left;gap:9px;position:sticky;left:0;z-index:3;background:white;border:0;border-right:1px solid var(--edge);border-radius:0;font-size:13px;font-weight:600;min-height:44px;padding:8px 11px}.name span{color:#516185;background:#eef2fa;border-radius:5px;padding:3px 6px;font-size:11px}.name i{font-style:normal;color:#4253c5}.axis{position:sticky;top:0;z-index:5;background:#f4f7fc}.axis .name{background:#f4f7fc}.track{position:relative;overflow:hidden;min-height:40px}.month,.week,.guide{position:absolute;text-align:center;border-left:1px solid var(--edge);font-size:12px;top:0;bottom:0;padding:10px 0}.month{font-weight:650}.week{top:26px;padding:3px;color:#536581;font-size:11px}.guide{pointer-events:none;border-color:#e7ebf3}.guide.s{border-color:#eff2f8}.detail,.detail .name{background:#f8faff}.detail .name{padding-left:24px;font-weight:450;font-size:12px;min-height:38px}.bar{position:absolute;border:0;color:white;background:var(--c);padding:0 2px;height:23px;border-radius:5px;min-width:12px;cursor:grab;font-size:11px;font-weight:600;white-space:nowrap;touch-action:none;user-select:none;z-index:1}.bar:hover,.bar:focus{background:var(--c);outline:2px solid #122443;z-index:2}.bar.pin{border-radius:2px;transform:rotate(45deg);height:13px;width:13px}.dot{background:var(--c);width:10px;height:10px;display:inline-block;border-radius:3px;flex:none}.legend{padding:14px;font-size:12px;border-top:1px solid var(--edge)}.legend span{display:inline-flex;align-items:center;gap:5px}.uns{position:absolute;top:8px;left:6px;padding:3px 8px;font-size:12px;color:#3548b8;border:1px dashed #b6bfdb}.legend button{padding:4px 6px;font-size:12px;border-color:transparent}.legend button.active{border-color:#4957cc}footer{margin-top:12px}dialog{border:none;border-radius:16px;padding:22px;width:min(455px,95vw);color:inherit}dialog::backdrop{background:#14204060}dialog label{display:block;margin:10px 0}dialog input{width:100%}dialog h2{font-size:19px}#tip{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#192844;color:white;border-radius:8px;padding:9px 16px;z-index:8;pointer-events:none}#tip:empty{display:none}.paper{display:none}
@@ -12,7 +21,7 @@ root.innerHTML=`<style>
 @page{size:A4 landscape;margin:10mm}
 @media print{:host{zoom:.88;--name:220px;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}header,.tools,footer,.noprint,.period button,.period select,#tip{display:none!important}.paper{display:block}.grid{min-width:0}.scroll{max-height:none;overflow:visible}.name,.axis{position:static}.line{break-inside:avoid}.panel{overflow:visible}.name{font-size:11px}.bar{font-size:10px}.legend button{padding:0}main{margin:0}}
 
-:host{display:block;--name:clamp(210px,22vw,330px)}[hidden]{display:none!important}.name{overflow-wrap:anywhere}#msg:not(:empty){padding:10px;background:#fff2d6;color:#633500;border-radius:8px}.scroll{max-height:58vh}
+:host([hidden]){display:none!important}:host{display:block;--name:clamp(210px,22vw,330px)}[hidden]{display:none!important}.name{overflow-wrap:anywhere}#msg:not(:empty){padding:10px;background:#fff2d6;color:#633500;border-radius:8px}.scroll{max-height:58vh}
 </style><div class="row"><h1 id="title"></h1><span id="counts"></span><button class="push" id="undo">↶ Annuler</button><button id="print">Imprimer / PDF</button></div><p class="paper" id="caption"></p><div class="tools"><select id="dept" aria-label="Référent"></select><select id="step" aria-label="Étape"></select><button id="expand">Tout déplier</button><button id="model">Modèle CSV</button><button id="private" class="primary">Aperçu des dates proposées</button><button id="preview">Aperçu CSV</button><input hidden type="file" id="file" accept=".csv"><button id="cancel" hidden>Abandonner</button><button id="apply" class="primary" hidden></button></div><p id="msg" role="status"></p><div class="panel"><div class="row period"><button id="prev" aria-label="Reculer d’un mois">‹</button><strong id="range"></strong><button id="next" aria-label="Avancer d’un mois">›</button><button id="home">Période initiale</button><select class="push" id="zoom" aria-label="Échelle"><option value="8">8 mois · Ensemble</option><option value="6">6 mois</option><option value="3">3 mois · Semaines</option><option value="1">1 mois · Jours</option></select></div>
 <div class="scroll" id="scroll"><div class="grid" id="grid"></div></div><div class="row legend" id="legend"></div></div>
 <footer>Dépliez un projet pour dater ses tickets. Cliquez ou déplacez une barre pour modifier les dates. L’aperçu accepte un fichier CSV et conserve les tickets déjà datés.</footer><dialog id="dlg"><form id="form"><small id="where"></small><h2 id="what"></h2><p id="note"></p><label id="batch"><input style="width:auto" id="shared" type="checkbox"> <span id="sharedText"></span></label><label>Début<input type="date" id="start" required></label><label id="endLabel">Fin incluse<input type="date" id="end" required></label><div class="row"><button type="button" id="clear">Retirer la date</button><button type="button" class="push" onclick="this.closest('dialog').close()">Fermer</button><button class="primary">Appliquer</button></div></form></dialog><div id="tip"></div>
@@ -33,8 +42,14 @@ function refreshProgram(){
  const value=selector.value
  selector.innerHTML=programOptions([['','Vue annuelle'],...programs.filter(x=>!x.archived).map(x=>[x.id,x.name])],value)
  program=programs.find(x=>x.id===selector.value)
+ const linked=programs.find(p=>!p.archived&&p.members[state.project])
+ shortcut.hidden=!linked||!!program
+ shortcut.style.display=shortcut.hidden?'none':'inline-block'
+ shortcut.textContent=linked?'Voir le programme '+linked.name:''
+ shortcut.onclick=()=>{if(linked){selector.value=linked.id;selector.onchange()}}
  annual.hidden=!!program;host.hidden=!program
- if(!program)return
+ host.style.display=program?'block':'none'
+ if(!program){$('private').hidden=true;draft=false;history=[];return}
  byId=new Map();groups={};names={};saved={};snapshot={}
  for(const p of state.projects){
   if(!program.members[p.id])continue
@@ -64,11 +79,12 @@ function refreshProgram(){
 const previous=window.renderGantt
 window.renderGantt=function(){previous();refreshProgram()}
 selector.onchange=()=>{
- if(draft&&!confirm('Abandonner les dates en aperçu ?')){selector.value=program.id;return}
+ if(draft&&program&&!confirm('Abandonner les dates en aperçu ?')){selector.value=program.id;return}
  draft=false;history=[];expanded.clear();message('')
  state.project='';document.getElementById('project-filter').value=''
  $('dept').value='';$('step').value='-1';refresh()
  if(program){resetPeriod();render()}
+ window.scrollTo(0,0)
 }
 function changed(){return Object.keys(dates).filter(k=>!same(dates[k],saved[k])).map(Number)}
 function info(){
@@ -197,7 +213,7 @@ $('print').onclick=()=>{
  document.head.append(style)
  try{window.print()}finally{copy.remove();style.remove()}
 }
-function privatePlan(){return state.datePlans?.find(x=>x.Key==='planning_preview_'+program.id)}
+function privatePlan(){if(!program)return null;return state.datePlans?.find(x=>x.Key==='planning_preview_'+program.id)}
 const header=['Projet','Ticket','Début','Fin','ID projet','ID ticket']
 function safe(s){return /^[\s]*[=+@-]/.test(s)?"'"+s:s}
 function csvCell(s){return '"'+String(s).replaceAll('"','""')+'"'}
@@ -255,7 +271,7 @@ function preview(rows){
  $('dept').value='';$('step').value='-1';state.project='';document.getElementById('project-filter').value=''
  expanded.clear();resetPeriod();offset=monthOffset(Math.min(...changed().map(id=>dates[id][0])));info();refresh()
 }
-$('private').onclick=()=>{try{preview(JSON.parse(privatePlan().Value))}catch(e){message(e.message)}}
+$('private').onclick=()=>{try{const entry=privatePlan();if(!entry)return;preview(JSON.parse(entry.Value))}catch(e){message(e.message)}}
 $('preview').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
  const file=e.target.files[0];e.target.value=''
